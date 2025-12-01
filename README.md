@@ -1,57 +1,89 @@
-# Sample Hardhat 3 Beta Project (`mocha` and `ethers`)
+# Hardhat Using Typescript
 
-This project showcases a Hardhat 3 Beta project using `mocha` for tests and the `ethers` library for Ethereum interactions.
+This project is a simple demonstration of using Hardhat with TypeScript to develop, compile, test, and deploy smart contracts.
 
-To learn more about the Hardhat 3 Beta, please visit the [Getting Started guide](https://hardhat.org/docs/getting-started#getting-started-with-hardhat-3). To share your feedback, join our [Hardhat 3 Beta](https://hardhat.org/hardhat3-beta-telegram-group) Telegram group or [open an issue](https://github.com/NomicFoundation/hardhat/issues/new) in our GitHub issue tracker.
+## Creating a Hardhat + TypeScript Project From Scratch
+1. Initialize NPM
+```sh
+mkdir ts-hardhat
+cd ts-hardhat
+npm init
+```
 
-## Project Overview
+2. Install Hardhat
+```sh
+npm install --save-dev hardhat
+```
 
-This example project includes:
+3. Create Hardhat Project
+```sh
+npx hardhat --init
+```
 
-- A simple Hardhat configuration file.
-- Foundry-compatible Solidity unit tests.
-- TypeScript integration tests using `mocha` and ethers.js
-- Examples demonstrating how to connect to different types of networks, including locally simulating OP mainnet.
+## Compile Your Contracts
+To compile your Solidity smart contracts:
 
-## Usage
+```bash
+npx hardhat compile
+```
+This generates artifacts in the `artifacts/` folder.
 
-### Running Tests
+## Run Tests
 
-To run all the tests in the project, execute the following command:
+Your test files live inside the `test/` folder.
 
-```shell
+To run tests:
+``` bash
 npx hardhat test
 ```
 
-You can also selectively run the Solidity or `mocha` tests:
+## Deploying the Contract
 
-```shell
-npx hardhat test solidity
-npx hardhat test mocha
+The deployment script is inside `scripts/deploy.ts`.
+
+### Example deploy.ts
+```ts
+import { network } from "hardhat";
+
+const { ethers } = await network.connect();
+
+async function main() {
+  const contractFactory = await ethers.getContractFactory('FundMe');
+  const fundMe = await contractFactory.deploy();
+  const address = await fundMe.getAddress();
+
+  console.log(`Contract deploy at ${address}`);
+}
+
+main()
+  .then(() => process.exit(0))
+  .catch((err) => process.exit(1))
+
 ```
 
-### Make a deployment to Sepolia
-
-This project includes an example Ignition module to deploy the contract. You can deploy this module to a locally simulated chain or to Sepolia.
-
-To run the deployment to a local chain:
-
-```shell
-npx hardhat ignition deploy ignition/modules/Counter.ts
+### Run Deployment
+- Deploy the contract
+```bash
+npx hardhat run scripts/deploy.ts
 ```
 
-To run the deployment to Sepolia, you need an account with funds to send the transaction. The provided Hardhat configuration includes a Configuration Variable called `SEPOLIA_PRIVATE_KEY`, which you can use to set the private key of the account you want to use.
+- Deploy to a Custom Network (Example: Hardhat Local Node)
+  
+  1. Start node:
+  ```bash
+  npx hardhat node
+  ```
+  2. Deploy:
+  ```bash
+  npx hardhat run scripts/deploy.ts --network hardhatLocal
+  ```
 
-You can set the `SEPOLIA_PRIVATE_KEY` variable using the `hardhat-keystore` plugin or by setting it as an environment variable.
 
-To set the `SEPOLIA_PRIVATE_KEY` config variable using `hardhat-keystore`:
-
-```shell
-npx hardhat keystore set SEPOLIA_PRIVATE_KEY
-```
-
-After setting the variable, you can run the deployment with the Sepolia network:
-
-```shell
-npx hardhat ignition deploy --network sepolia ignition/modules/Counter.ts
-```
+## Summary of Commands
+| Purpose | Command |
+| :------- | :------ |
+| Create project | `npx hardhat --init` |
+| Compile contracts |	`npx hardhat compile` |
+| Run tests |	`npx hardhat test` |
+| Deploy | `npx hardhat run scripts/deploy.ts --network <network>` |
+| Start local node |	`npx hardhat node`
